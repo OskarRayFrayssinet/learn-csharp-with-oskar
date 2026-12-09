@@ -120,7 +120,7 @@ public sealed class Installningar
         }
         try
         {
-            var start = new ProcessStartInfo("git", $"remote get-url {remote}")
+            var start = new ProcessStartInfo("git", $"config --get remote.{remote}.url")
             {
                 WorkingDirectory = rot,
                 RedirectStandardOutput = true,

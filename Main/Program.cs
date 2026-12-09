@@ -28,6 +28,8 @@ using Traning;      // 04-traning/Traning           Rakna, Villkor, Loopar, Text
 using Prisraknare;  // 06-versionering/Prisraknare  klassen Pris
 
 Console.WriteLine("Hej från Main!");
+Console.WriteLine("(Det här är Main, din lekplats. Vill du provköra en övning? Högerklicka på t.ex.");
+Console.WriteLine(" Grunder.Provkor i Solution Explorer -> Set as Startup Project -> ▶ Start.)");
 
 // --- 1. Kod direkt här ---------------------------------------------------
 Console.WriteLine(MinaMetoder.Rubrik("1. Kod direkt här"));

@@ -16,6 +16,8 @@ Du ska se:
 
 ```
 Hej från Main!
+(Det här är Main, din lekplats. Vill du provköra en övning? Högerklicka på t.ex.
+ Grunder.Provkor i Solution Explorer -> Set as Startup Project -> ▶ Start.)
 --- 1. Kod direkt här ---
 28 elever i 4 grupper blir 7 per grupp.
 --- 2. Metod i en annan fil ---

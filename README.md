@@ -9,6 +9,16 @@ Gör stegen **i ordning**, en gång. Det tar ungefär 20 minuter. Bocka av
 efter hand. Fastnar du, se [Om något strular](#om-något-strular) längst ner
 i det här avsnittet.
 
+**Så här hänger det ihop.** Koden finns på tre ställen:
+
+```
+ LÄRARENS REPO (upstream) ──① Fork──▶ DIN FORK (origin) ──② Clone──▶ DIN DATOR (grenen main)
+        │                                    ▲                            │
+        │                                    └───────── ③ git push ───────┤  efter varje uppgift
+        └──────────────────── ④ hamta-nytt.cmd ──────────────────────────▶┘  när läraren lagt ut nytt
+```
+Läraren ser det som finns i **din fork**. Mer i [Git-hjälp: så hänger allt ihop](guider/git-hjalp.md).
+
 ### Steg 0: Det här behöver du
 
 | Program | Hämta här | Kontrollera i PowerShell |
@@ -64,7 +74,9 @@ Använd samma e-post som på GitHub:
 ```powershell
 git config --global user.name "Förnamn Efternamn"
 git config --global user.email "din-epost@exempel.se"
+git config --global pull.rebase false
 ```
+*(Sista raden gör att `git pull` slår ihop med en merge. Det är så kursen fungerar.)*
 
 ### Steg 6: Installera Kursappen
 Dubbelklicka på **`installera.cmd`** i repomappen (eller skriv `.\installera.cmd`
@@ -94,14 +106,20 @@ och Visual Studio visar projekten i Solution Explorer.
 
 ### Om något strular
 
+> **Något med git, push, pull eller grenar? Dubbelklicka på `git-hjalp.cmd` i repomappen.**
+> Den visar hur allt är kopplat, hittar felet och rättar det. Inget av ditt arbete försvinner.
+> Alla felmeddelanden och vad de betyder: [Git-hjälp](guider/git-hjalp.md#felmeddelanden-och-vad-du-gör).
+
 | Problem | Lösning |
 |---|---|
 | `git` eller `dotnet` känns inte igen | Installera programmet (steg 0) och **starta om PowerShell** |
-| `git push` ger `403` eller *Permission … denied*, eller Kursappen visar en röd ruta om lärarens repo | Du har klonat lärarens repo i stället för din fork. Ditt arbete finns kvar. Koppla om (byt `DITT-NAMN`):<br>`git remote set-url origin https://github.com/DITT-NAMN/learn-csharp-with-oskar.git`<br>`git remote add upstream https://github.com/OskarRayFrayssinet/learn-csharp-with-oskar.git`<br>`git push -u origin main`<br>Har du ingen fork än: klicka **Fork** på lärarens repo först |
+| `git push` ger `403` eller *Permission … denied*, eller Kursappen visar en röd ruta om lärarens repo | Du har klonat lärarens repo i stället för din fork. Ditt arbete finns kvar. Kör **`git-hjalp.cmd`**, eller koppla om för hand (byt `DITT-NAMN`):<br>`git remote set-url origin https://github.com/DITT-NAMN/learn-csharp-with-oskar.git`<br>`git remote add upstream https://github.com/OskarRayFrayssinet/learn-csharp-with-oskar.git`<br>`git push -u origin main`<br>Har du ingen fork än: klicka **Fork** på lärarens repo först |
 | `git push` nämner `workflow` och `scope` | Logga in på GitHub igen: `cmdkey /delete:git:https://github.com` och sedan `git push`. Välj inloggning i webbläsaren |
 | Testerna står som *Not Run* i Visual Studio | Windows-skyddet *Smart App Control* stoppar testerna. Visa läraren |
 | ▶ ger felet *class library cannot be started* | Högerklicka på **Main** eller ett `Provkor`-projekt → **Set as Startup Project** |
 | `git pull` ger `CONFLICT`, eller *Your local changes would be overwritten by merge* | Kör `.\hamta-nytt.cmd`. Det sparar ditt arbete och löser konflikten |
+| Du står på fel gren, eller *detached HEAD* | Kör `git-hjalp.cmd`. Den flyttar ditt arbete till `main` |
+| `git push` ger *rejected* eller *fetch first* | Kör `git-hjalp.cmd`, eller `git pull --no-rebase --no-edit` och sedan `git push` |
 | Kursappen hittar inte lärarpanelen | Klicka på lärarstatusen i Kursappen och skriv in adressen som läraren visar |
 | Annat | Läs [Så jobbar du i kursen](guider/sa-jobbar-du.md#när-något-går-fel), fråga en kompis, räck upp handen |
 
@@ -169,6 +187,8 @@ något annat, använd **[Uppslagsboken](uppslagsbok.html)**.
 | `git commit --amend --no-edit` | Lägg till glömda ändringar i senaste commit (före push) |
 | `git merge --abort` | Avbryt en merge med konflikter |
 | `git remote -v` | Visa vart `origin` och `upstream` pekar |
+| `.\git-hjalp.cmd` | **Visa hur allt är kopplat och rätta problem** |
+| `.\hamta-nytt.cmd` | Hämta nytt från läraren, lös konflikter och pusha |
 
 ### .NET
 | Kommando | Gör |
@@ -217,6 +237,7 @@ Alla guider finns i **[guider/](guider/README.md)**. Läs de fem första innan d
 |---|---|
 | [Så jobbar du i kursen](guider/sa-jobbar-du.md) | Arbetsgången, reglerna, när något går fel |
 | [Git och GitHub](guider/git-och-github.md) | Commit, push, pull, fork och vad allt betyder |
+| [Git-hjälp: så hänger allt ihop](guider/git-hjalp.md) | Upstream, origin, grenar, och vad du gör vid varje felmeddelande |
 | [Så fungerar C#](guider/sa-fungerar-csharp.md) | Från kod till program, tre sorters fel |
 | [Tester och autorättning](guider/tester-och-autorattning.md) | Vad som händer när du pushar |
 | [Visual Studio och VS Code](guider/visual-studio-och-vscode.md) | Fönstren, kortkommandon, köra och debugga |

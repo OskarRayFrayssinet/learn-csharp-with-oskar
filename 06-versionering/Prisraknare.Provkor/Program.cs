@@ -156,7 +156,8 @@ static class Provkorning
         }
         else if (ratt > 0)
         {
-            Console.WriteLine("Nästa steg: kör testerna för övningen. Högerklicka på Prisraknare.Tests -> Run Tests. De provar fler värden.");
+            Console.WriteLine("Nästa steg: kör testerna för övningen. De provar fler värden.");
+            Console.WriteLine("Högerklicka på Prisraknare.Tests -> Run Tests.");
         }
         else
         {

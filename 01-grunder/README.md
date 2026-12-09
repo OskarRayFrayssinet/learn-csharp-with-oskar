@@ -98,7 +98,8 @@ Prova själv (byt värden!)
           Summan av 1 till 100 är 5050
 
 Sammanfattning: 11 RÄTT, 0 FEL, 0 inte gjorda (av 11).
-Nästa steg: kör testerna för övningen. Högerklicka på Grunder.Tests -> Run Tests. De provar fler värden.
+Nästa steg: kör testerna för övningen. De provar fler värden.
+Högerklicka på Grunder.Tests -> Run Tests.
 ```
 
 Raderna under *Prova själv* visar bara ditt svar, eftersom du väljer värdena själv där.

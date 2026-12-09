@@ -112,6 +112,10 @@
   .ovning .fel { color: var(--fel); font-size: 13px; margin-top: 8px; }
   .ovning .korning { font-size: 13px; margin-top: 8px; color: var(--svag); }
   .ovning .korning.pamin { color: var(--varn, #a86a00); font-weight: 600; }
+  .stegen { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .stegen li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+  .stegen li.nu { background: var(--varn-ljus); outline: 2px solid var(--varn); }
+  .stegen .ikon { width: 22px; text-align: center; flex: none; }
   .nasta .korfirst { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--linje); font-size: 14px; }
   .ovning .fel pre { white-space: pre-wrap; margin: 4px 0 0; font-size: 12px; }
   .knapp { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px;
@@ -130,6 +134,20 @@
   .pushruta pre { background: var(--kort); border: 1px solid var(--linje); border-radius: 8px; padding: 8px 12px; margin: 8px 0 4px; overflow-x: auto; }
   .pushruta .liten { font-size: 13px; color: var(--svag); }
   .piller.varn .prick { background: var(--varn); }
+  .gitbild { display: grid; gap: 0; max-width: 720px; }
+  .gitruta { border: 2px solid var(--linje); border-radius: 12px; padding: 12px 16px; background: var(--kort); }
+  .gitruta.bra { border-color: var(--ok); }
+  .gitruta.varn { border-color: var(--varn); }
+  .gitruta.fel { border-color: var(--fel); background: var(--fel-ljus); }
+  .gitruta .namn { font-weight: 700; font-size: 16px; }
+  .gitruta .remote { color: var(--svag); font-size: 13px; margin-left: 6px; }
+  .gitruta .adress { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--svag); margin: 2px 0 6px; word-break: break-all; }
+  .gitruta .rad { font-size: 14px; margin: 2px 0; }
+  .gitruta .rad.bra::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+  .gitruta .rad.varn::before { content: "! "; color: var(--varn); font-weight: 700; }
+  .gitruta .rad.fel::before { content: "✗ "; color: var(--fel); font-weight: 700; }
+  .gitpil { padding: 6px 0 6px 28px; color: var(--svag); font-size: 13px; border-left: 2px dashed var(--linje); margin-left: 28px; }
+  .gitpil code { font-size: 12px; }
   .knapp.liten { padding: 3px 10px; font-size: 13px; margin-left: 6px; }
   .nyversion { position: fixed; inset: auto 0 0 0; background: #6d28d9; color: #fff; text-align: center; padding: 10px; display: none; }
   .borta { position: fixed; inset: auto 0 0 0; background: var(--fel); color: #fff; text-align: center; padding: 10px; display: none; }
@@ -165,7 +183,7 @@
           <span class="piller" id="korstatus"><span class="prick"></span><span>Startar…</span></span>
           <button class="piller" id="lararstatus" title="Inställningar"><span class="prick"></span><span>Lärarpanel</span></button>
           <button class="piller" id="installningsknapp" title="Inställningar">⚙ Inställningar</button>
-          <span class="piller" id="pushpiller" title="Det läraren ser är det du har pushat" hidden><span class="prick"></span><span></span></span>
+          <span class="piller" id="pushpiller" title="Det läraren ser är det du har pushat" style="display:none"><span class="prick"></span><span></span></span>
         </div>
       </div>
       <div class="totalt" id="totalt"></div>
@@ -175,11 +193,13 @@
 </header>
 
 <main class="inre">
+  <div class="pushruta varning" id="grenruta" role="alert"></div>
   <div class="pushruta" id="nyttruta" role="status"></div>
   <div class="pushruta" id="pushruta" role="status"></div>
   <section id="flik-oversikt"><div class="kort tomt">Bygger och testar din kod första gången. Det kan ta en minut…</div></section>
   <section id="flik-tester" hidden></section>
   <section id="flik-tips" hidden></section>
+  <section id="flik-git" hidden><div class="kort tomt">Läser hur ditt repo är kopplat…</div></section>
   <section id="flik-uppslag" hidden>
     <div class="kort sokruta">
       <span aria-hidden="true">🔎</span>
@@ -272,7 +292,7 @@ function markera(text, fraga) {
 
 
 // ---------------------------------------------------------------- flikar
-const FLIKAR = [["oversikt", "Översikt"], ["tester", "Alla tester"], ["tips", "Kodtips"], ["uppslag", "Uppslagsbok"]];
+const FLIKAR = [["oversikt", "Översikt"], ["tester", "Alla tester"], ["tips", "Kodtips"], ["git", "Git"], ["uppslag", "Uppslagsbok"]];
 function visaFlik(id) {
   for (const [f] of FLIKAR) $("flik-" + f).hidden = f !== id;
   for (const b of $("flikar").children) b.setAttribute("aria-selected", b.dataset.flik === id);
@@ -301,6 +321,27 @@ function korning(o) {
 }
 
 let godkandaNu = null;
+// Nästa uppgift som fyra tydliga steg: var koden skrivs, hur programmet körs, hur man testar och pushar.
+function nastaSteg(n, ovning) {
+  const k = n.kod, program = ovning?.program;
+  const ejKord = program && (!ovning.provkorning || ovning.provkorning.kodAndradSedan);
+  const provkor = program ? program.split("/").pop() : "";
+  return `<div class="kort nasta"><div class="rubrik">Nästa steg</div>
+    <div class="test">${esc(n.namn)}</div>
+    <div class="medd">${esc(n.meddelande)}</div>
+    <ol class="stegen">
+      <li><span class="ikon">✏️</span><div><b>Skriv koden</b> i <code>${esc(k.fil)}</code>, metoden <code>${esc(k.metod)}</code>
+        (rad ${k.rad}).<br><span class="svag">Öppna filen i Solution Explorer. Byt ut <code>throw new NotImplementedException();</code> mot din kod och spara.</span></div></li>
+      ${program ? `<li class="${ejKord ? "nu" : ""}"><span class="ikon">▶</span><div><b>Kör programmet</b>: högerklicka på <code>${esc(provkor)}</code>
+        → <b>Set as Startup Project</b> → <b>▶ Start</b>. Raden för uppgiften ska visa <b>RÄTT</b>.
+        ${ejKord ? `<br><b>Gör det nu:</b> ${ovning.provkorning ? "du har ändrat koden sedan du körde programmet." : "du har inte kört programmet för den här övningen än."}` : ""}
+        <br><span class="svag">Den här filen (${esc(k.filnamn)}) går inte att starta. ▶ kör alltid programmet som är valt som startprojekt.</span></div></li>` : ""}
+      <li><span class="ikon">🧪</span><div><b>Testa</b>: högerklicka på <code>${esc(n.tester)}</code> → <b>Run Tests</b>.
+        <span class="svag">Kursappen kör också testerna av sig själv när du sparar.</span></div></li>
+      <li><span class="ikon">📤</span><div><b>Pusha</b> när testet är grönt: <code>git add .</code> · <code>git commit -m "Löste uppgift"</code> · <code>git push</code></div></li>
+    </ol></div>`;
+}
+
 function ritaStatus(d) {
   godkandaNu = d.godkanda;
   $("titel").textContent = `Min progression – ${d.elev}`;
@@ -316,7 +357,9 @@ function ritaStatus(d) {
     ? `<div class="korfirst">▶ <b>Kör först programmet</b> och se vad din kod svarar:
        högerklicka på <code>${esc(nastaOvning.program.split("/").pop())}</code> → Set as Startup Project → ▶ Start,
        eller <code>dotnet run --project ${esc(nastaOvning.program)}</code></div>` : "";
-  html += d.nasta
+  html += d.nasta && d.nasta.kod
+    ? nastaSteg(d.nasta, nastaOvning)
+    : d.nasta
     ? `<div class="kort nasta"><div class="rubrik">Nästa steg</div><div class="test">${esc(d.nasta.namn)}</div>
        <div class="medd">${esc(d.nasta.meddelande)}</div>${korForst}</div>`
     : d.totalt
@@ -387,6 +430,8 @@ function graf(h) {
 
 function ritaLarare(l) {
   satt($("lararstatus"), l.ansluten ? "ok" : l.manuell ? "av" : "", l.text);
+  // Når Kursappen inte lärarpanelen i nätverket syns den inte alls. Läraren ser ändå allt som eleven pushar.
+  $("lararstatus").style.display = l.ansluten || l.manuell ? "" : "none";
 }
 
 // ---------------------------------------------------------------- uppslagsbok
@@ -546,6 +591,58 @@ document.addEventListener("click", (e) => {
   if (nr) { e.target.disabled = true; e.target.textContent = "Kör…"; fetch(`/api/kor/${encodeURIComponent(nr)}`, { method: "POST" }); }
 });
 
+// Git-fliken: hur lärarens repo, din fork och din dator hänger ihop, med läget för varje del.
+// Rutan överst visas när något är fel med grenen eller när något har fastnat halvvägs.
+function ritaGit(p) {
+  const g = gitLage || {};
+  const fel = p.pagaende ? `en ${p.pagaende} har fastnat halvvägs`
+    : p.felGren ? (p.gren === "HEAD" ? "du står inte på någon gren (detached HEAD)" : `du står på grenen "${p.gren}", inte på main`)
+    : "";
+  const gren = $("grenruta");
+  gren.innerHTML = fel ? `<div class="rubrik">⚠ Git: ${esc(fel)}.</div>
+    <div>Det du gör nu hamnar inte i <b>main</b>, och läraren ser det inte. Dubbelklicka på <b>git-hjalp.cmd</b> i repomappen.
+    Den flyttar ditt arbete till main. Inget försvinner. <a href="#git" data-ga-flik="git">Visa Git-fliken</a></div>` : "";
+  gren.style.display = fel ? "block" : "none";
+
+  const rad = (klass, text) => text ? `<div class="rad ${klass}">${text}</div>` : "";
+  const larare = !p.upstream ? ["fel", rad("fel", "inte kopplat till datorn")]
+    : !/OskarRayFrayssinet/i.test(p.upstream) ? ["fel", rad("fel", `fel adress: ${esc(p.upstream)}`)]
+    : [p.nyttFranLararen ? "varn" : "bra", rad("bra", "kopplat")
+       + rad("varn", p.nyttFranLararen ? `${p.nyttFranLararen} ${p.nyttFranLararen === 1 ? "ny ändring" : "nya ändringar"} att hämta: kör <b>hamta-nytt.cmd</b>` : "")];
+  const dator = [fel ? "fel" : p.andradeFiler ? "varn" : "bra",
+    rad(fel ? "fel" : "bra", fel ? esc(fel) : "gren: main")
+    + rad("varn", p.andradeFiler ? `${p.andradeFiler} ${p.andradeFiler === 1 ? "ändrad fil som inte är committad" : "ändrade filer som inte är committade"}` : "")];
+  const fork = !p.origin ? ["fel", rad("fel", "datorn är inte kopplad till någon fork")]
+    : g.originFel ? ["fel", rad("fel", "origin pekar på LÄRARENS repo, inte din fork. Kör <b>git-hjalp.cmd</b>")]
+    : [p.ejPushade || p.forkenFore || p.andradeFiler ? "varn" : "bra",
+       rad(p.ejPushade || p.andradeFiler ? "varn" : "bra", p.ejPushade ? `${p.ejPushade} ${p.ejPushade === 1 ? "commit" : "commits"} som inte är pushade` : p.andradeFiler ? "det senaste är inte committat och pushat" : "allt är pushat")
+       + rad("varn", p.forkenFore ? `forken har ${p.forkenFore} ${p.forkenFore === 1 ? "commit" : "commits"} som datorn saknar` : "")
+       + rad("", p.senastePush ? `<span class="svag">senaste push från datorn: ${esc(p.senastePush)}</span>` : "")];
+  const ruta = (namn, remote, adress, [klass, rader]) => `<div class="gitruta ${klass}">
+    <span class="namn">${namn}</span><span class="remote">${remote}</span>
+    <div class="adress">${esc(adress)}</div>${rader}</div>`;
+  const pil = (text) => `<div class="gitpil">▼ ${text}</div>`;
+  const forkAdress = (p.origin || "").replace(/^https:\/\/|\.git$/g, "");
+  $("flik-git").innerHTML = `<div class="kort" style="padding:18px 22px">
+    <h2 style="margin-top:0">Så hänger din kod ihop</h2>
+    <div class="gitbild">
+      ${ruta("LÄRARENS REPO", "upstream", "github.com/OskarRayFrayssinet/learn-csharp-with-oskar", larare)}
+      ${pil("<b>hamta-nytt.cmd</b> hämtar lärarens nya ändringar till datorn")}
+      ${ruta("DIN DATOR", "", "", dator)}
+      ${pil("<code>git add .</code> → <code>git commit -m \"...\"</code> → <code>git push</code> skickar till forken")}
+      ${ruta("DIN FORK", "origin", forkAdress || "(okänd)", fork)}
+      ${pil("läraren och autorättningen läser din fork")}
+      <div class="gitruta"><span class="namn">LÄRARENS DASHBOARD</span>
+        <div class="rad">Visar det som finns i din fork. Det som bara finns på datorn ser läraren inte.</div></div>
+    </div>
+    <p style="margin-top:16px"><b>Något är rött eller gult?</b> Dubbelklicka på <b>git-hjalp.cmd</b> i repomappen.
+      Den rättar det och berättar vad den gör. Vad felmeddelandena betyder står i <b>guider/git-hjalp.md</b>.</p>
+  </div>`;
+}
+document.addEventListener("click", (e) => {
+  if (e.target.dataset?.gaFlik) { e.preventDefault(); visaFlik(e.target.dataset.gaFlik); }
+});
+
 // Påminn eleven att pusha. Läraren och autorättningen ser bara det som är pushat.
 let gitLage = null;
 let godkandaVidPush = null;   // antal gröna tester när allt senast var pushat (eller när appen startade)
@@ -554,14 +651,22 @@ async function kollaPush() {
   try { p = await (await fetch("/api/push")).json(); } catch { return; }
   if (godkandaVidPush == null && godkandaNu != null) godkandaVidPush = godkandaNu;
   const ruta = $("pushruta"), piller = $("pushpiller"), nytt = $("nyttruta");
-  if (!p.kanKolla || gitLage?.originFel) { ruta.style.display = "none"; nytt.style.display = "none"; piller.hidden = true; return; }
+  if (!p.kanKolla || gitLage?.originFel) { ruta.style.display = "none"; nytt.style.display = "none"; piller.style.display = "none"; return; }
   nytt.className = "pushruta nytt";
   nytt.innerHTML = `<div class="rubrik">📥 Läraren har lagt ut något nytt.</div>
     <div>Hämta det med <b>hamta-nytt.cmd</b>: dubbelklicka på filen i repomappen, eller kör i PowerShell:</div>
     <pre>cd C:\\github-repos\\learn-csharp-with-oskar\n.\\hamta-nytt.cmd</pre>
     <div class="liten">Skriptet sparar ditt arbete, hämtar det nya, löser eventuella konflikter och pushar. Din kod finns kvar.</div>`;
-  nytt.style.display = p.nyttFranLararen > 0 ? "block" : "none";
-  piller.hidden = false;
+  nytt.style.display = p.nyttFranLararen > 0 && !p.felGren && !p.pagaende ? "block" : "none";
+  ritaGit(p);
+  piller.style.display = "";
+  if (p.felGren || p.pagaende) {
+    // Fel gren eller något som har fastnat: då ska eleven inte committa och pusha som vanligt,
+    // utan köra git-hjalp.cmd. Det säger rutan om grenen.
+    ruta.style.display = "none";
+    satt(piller, "varn", "Git behöver hjälp");
+    return;
+  }
   if (p.niva === "ok") {
     godkandaVidPush = godkandaNu;
     satt(piller, "ok", "Allt är pushat" + (p.senastePush ? ` · ${p.senastePush}` : ""));

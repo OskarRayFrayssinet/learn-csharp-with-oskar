@@ -85,7 +85,8 @@ Prova själv (byt värden!)
           Har originallistan ändrats? Det får den inte göra!
 
 Sammanfattning: 5 RÄTT, 0 FEL, 0 inte gjorda (av 5).
-Nästa steg: kör testerna för övningen. Högerklicka på SorteraLista.Tests -> Run Tests. De provar fler värden.
+Nästa steg: kör testerna för övningen. De provar fler värden.
+Högerklicka på SorteraLista.Tests -> Run Tests.
 ```
 
 Raderna under *Prova själv* visar bara ditt svar, eftersom du väljer värdena själv där.

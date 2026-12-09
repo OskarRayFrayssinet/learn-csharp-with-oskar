@@ -1,3 +1,24 @@
+// =========================================================================
+//  ✏️  HÄR SKRIVER DU DIN KOD – i metoderna i den här filen (Loopar.cs)
+// =========================================================================
+//  Den här filen kan INTE köras. ▶ Start, Run och Debug startar alltid ett
+//  PROGRAM. Programmet som kör din kod i den här övningen är Traning.Provkor.
+//
+//  Gör så här, en uppgift i taget:
+//    1. SKRIV  Leta upp uppgiften längre ned. Byt ut raden
+//                  throw new NotImplementedException();
+//              mot din egen kod. Spara (Ctrl+S).
+//    2. KÖR    Högerklicka på Traning.Provkor i Solution Explorer
+//              -> Set as Startup Project -> ▶ Start.
+//              (Terminalen: dotnet run --project 04-traning/Traning.Provkor)
+//              Raden för uppgiften ska visa RÄTT.
+//    3. TESTA  Högerklicka på Traning.Tests -> Run Tests.
+//              (Kursappen kör testerna av sig själv när du sparar.)
+//    4. PUSHA  git add .
+//              git commit -m "Löste uppgift 1"
+//              git push
+// =========================================================================
+
 namespace Traning;
 
 // =========================================================================

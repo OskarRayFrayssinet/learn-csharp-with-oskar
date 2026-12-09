@@ -180,7 +180,8 @@ Prova själv (byt värden!)
           Presentera("Kim", 17)              ditt svar: "Jag heter Kim och är 17 år."
 
 Sammanfattning: 76 RÄTT, 0 FEL, 0 inte gjorda (av 76).
-Nästa steg: kör testerna för övningen. Högerklicka på Traning.Tests -> Run Tests. De provar fler värden.
+Nästa steg: kör testerna för övningen. De provar fler värden.
+Högerklicka på Traning.Tests -> Run Tests.
 ```
 
 Raderna under *Prova själv* visar bara ditt svar, eftersom du väljer värdena själv där.

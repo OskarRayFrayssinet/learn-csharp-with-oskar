@@ -76,7 +76,8 @@ Se dina remotes med `git remote -v`.
 
 ### Branch: en gren
 En branch är en egen spår-linje av commits. I kursen använder du bara
-huvudgrenen `main`.
+huvudgrenen `main`. Står du på en annan gren, eller på *detached HEAD*:
+kör `git-hjalp.cmd`. Mer i [Git-hjälp](git-hjalp.md#branch-gren-vad-är-det).
 
 ---
 
@@ -137,8 +138,11 @@ I kursen kör det testerna och visar resultatet. Mer om det i
 ```
 
 1. **Fork** och **clone** görs en gång.
-2. Varje lektion: `add` + `commit` + `push`.
-3. När läraren har lagt ut något nytt: `pull upstream main`, sedan `push`.
+2. Efter varje uppgift: `add` + `commit` + `push`.
+3. När läraren har lagt ut något nytt: `hamta-nytt.cmd` (gör `pull upstream main`, löser konflikter och pushar).
+
+En större bild, och vad du gör vid varje felmeddelande: [Git-hjälp](git-hjalp.md).
+Strular något: kör `git-hjalp.cmd`.
 
 ---
 

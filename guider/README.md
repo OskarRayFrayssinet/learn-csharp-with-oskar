@@ -12,6 +12,7 @@ både under övningarna och när du arbetar på egen hand.
 |---|---|---|
 | 1 | [Så jobbar du i kursen](sa-jobbar-du.md) | Arbetsgången varje lektion, reglerna, var allt finns, vad du gör när något går fel |
 | 2 | [Git och GitHub](git-och-github.md) | Vad Git och GitHub är, commit, push, pull, fork, ordlista |
+| 2b | [Git-hjälp: så hänger allt ihop](git-hjalp.md) | Upstream, origin och grenar som en bild, och vad du gör vid varje felmeddelande. Strular git: kör `git-hjalp.cmd` |
 | 3 | [Så fungerar C#](sa-fungerar-csharp.md) | Från kod till program, grundregler, tre sorters fel |
 | 4 | [Tester och autorättning](tester-och-autorattning.md) | Vad ett test är, vad som händer när du pushar |
 | 5 | [Visual Studio och VS Code](visual-studio-och-vscode.md) | Fönstren, kortkommandon, köra, debugga, testa och Git i båda programmen |

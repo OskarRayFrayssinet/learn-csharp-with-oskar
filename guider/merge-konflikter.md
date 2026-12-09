@@ -1,5 +1,10 @@
 # Guide: Merge-konflikter
 
+> **Fick du en konflikt när du hämtade från läraren?** Kör `hamta-nytt.cmd` eller
+> `git-hjalp.cmd` i repomappen. De löser konflikten åt dig: i dina filer vinner din
+> version, i lärarens filer lärarens. Den här guiden förklarar vad en konflikt är,
+> och hur du löser den för hand, till exempel i labbet i övning 05.
+
 ## Vad är en konflikt?
 
 Git är väldigt bra på att slå ihop ändringar automatiskt. Om du ändrar

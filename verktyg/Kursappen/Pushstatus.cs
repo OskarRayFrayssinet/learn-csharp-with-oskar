@@ -81,9 +81,22 @@ public sealed class Pushbevakare(string? rot)
         if (DateTime.Now - fragatLararen > TimeSpan.FromMinutes(10))
         {
             fragatLararen = DateTime.Now;
-            _ = Task.Run(() => Git("fetch upstream --quiet"));
+            _ = Task.Run(() =>
+            {
+                Git("fetch upstream --quiet");
+                Git("fetch origin --quiet");
+            });
         }
         int.TryParse(Git("rev-list --count HEAD..upstream/main"), out var nytt);
+        int.TryParse(Git("rev-list --count HEAD..origin/main"), out var forkenFore);
+        var gitmapp = Git("rev-parse --git-dir").Trim();
+        gitmapp = Path.IsPathRooted(gitmapp) ? gitmapp : Path.Combine(rot, gitmapp);
+        var pagaende =
+            Directory.Exists(Path.Combine(gitmapp, "rebase-merge")) || Directory.Exists(Path.Combine(gitmapp, "rebase-apply")) ? "rebase"
+            : File.Exists(Path.Combine(gitmapp, "MERGE_HEAD")) ? "merge"
+            : File.Exists(Path.Combine(gitmapp, "CHERRY_PICK_HEAD")) ? "cherry-pick"
+            : File.Exists(Path.Combine(gitmapp, "REVERT_HEAD")) ? "revert"
+            : "";
 
         var minuter = opushatSedan == null ? 0 : (int)(DateTime.Now - opushatSedan.Value).TotalMinutes;
         return new Pushstatus
@@ -95,6 +108,10 @@ public sealed class Pushbevakare(string? rot)
             SenastePush = SenastePush(gren),
             MinuterOpushat = minuter,
             NyttFranLararen = nytt,
+            ForkenFore = forkenFore,
+            Pagaende = pagaende,
+            Origin = Git("config --get remote.origin.url").Trim(),
+            Upstream = Git("config --get remote.upstream.url").Trim(),
             Niva = andrade.Count == 0 && ejPushade == 0 ? "ok" : minuter >= VarnaEfterMinuter ? "varning" : "info",
         };
     }
@@ -163,6 +180,18 @@ public sealed class Pushstatus
 
     /// <summary>Antal commits i lärarens repo som eleven inte har hämtat än.</summary>
     public int NyttFranLararen { get; init; }
+
+    /// <summary>Antal commits i forken som datorn saknar (pushat från annan dator, eller Sync fork på GitHub).</summary>
+    public int ForkenFore { get; init; }
+
+    /// <summary>"merge", "rebase", "cherry-pick", "revert" om något har fastnat halvvägs, annars "".</summary>
+    public string Pagaende { get; init; } = "";
+
+    /// <summary>Står eleven på en annan gren än main, eller utan gren (detached HEAD)?</summary>
+    public bool FelGren => KanKolla && Gren != "main";
+
+    public string Origin { get; init; } = "";
+    public string Upstream { get; init; } = "";
 
     /// <summary>"ok" = allt är pushat, "info" = något är inte pushat, "varning" = inte pushat på länge.</summary>
     public string Niva { get; init; } = "ok";

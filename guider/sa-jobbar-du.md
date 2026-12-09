@@ -168,8 +168,7 @@ kan hämtas utan konflikter.
 | Koden går inte att bygga (röda krumelurer) | Läs felmeddelandet i **Error List**. Se [Så fungerar C#](sa-fungerar-csharp.md#tre-sorters-fel) |
 | Ett test är rött | Läs *Expected* och *Actual*. Se [Testkör din kod själv](testkora.md#läsa-ett-testfel) |
 | ▶ Start ger fel om *class library* | Fel startprojekt. Se [Filstrukturen](filstruktur.md#körbart-program-eller-bibliotek) |
-| `git push` ger `403`, eller Kursappen visar en röd ruta | Du har klonat lärarens repo i stället för din fork. Följ raden om `403` under [Om något strular](../README.md#om-något-strular) i README |
-| `CONFLICT` när du hämtar | Räck upp handen |
+| Något med git: `403`, `rejected`, `CONFLICT`, fel gren, *detached HEAD* | Kör **`git-hjalp.cmd`** i repomappen. Läs [Git-hjälp](git-hjalp.md) för vad felen betyder |
 | Du har fastnat i över 10 minuter | Fråga en klasskamrat eller läraren |
 
 ### När du ber om hjälp

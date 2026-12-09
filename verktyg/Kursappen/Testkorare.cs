@@ -331,12 +331,52 @@ public sealed class Testkorare : IDisposable
             Byggt = tester.Count > 0,
             Godkanda = tester.Count(t => t.Ok),
             Totalt = tester.Count,
-            Nasta = nasta == null ? null : new { namn = nasta.Namn, meddelande = nasta.Meddelande, nr = nasta.Nr },
+            Nasta = nasta == null ? null : new
+            {
+                namn = nasta.Namn,
+                meddelande = nasta.Meddelande,
+                nr = nasta.Nr,
+                kod = HittaUppgift(nasta.Nr, nasta.Namn),
+                tester = Ovningar.TryGetValue(nasta.Nr, out var tp) ? Path.GetFileNameWithoutExtension(tp) : null,
+            },
             Ovningar = ovningar,
             Tester = tester.Select(t => new { namn = t.Namn, nr = t.Nr, ok = t.Ok, meddelande = t.Meddelande }).ToList<object>(),
             Historik = Historik.Select(h => new { tid = h.Tid, godkanda = h.Godkanda, totalt = h.Totalt }).ToList<object>(),
             Kodtips = kodtips.Select(k => new { fil = k.Fil, rad = k.Rad, kod = k.Kod, problem = k.Problem, losning = k.Losning }).ToList<object>(),
         };
+    }
+
+    /// <summary>
+    /// Var eleven ska skriva koden för ett test, t.ex. "01 · Uppgift 1: StorstAvTva – ..." ger
+    /// filen 01-grunder/Grunder/Grunder.cs, metoden StorstAvTva och raden där metoden börjar.
+    /// </summary>
+    private object? HittaUppgift(string nr, string testnamn)
+    {
+        var traff = Regex.Match(testnamn, @":\s*([A-ZÅÄÖ][A-Za-zÅÄÖåäö0-9]*)");
+        if (!traff.Success || !Ovningar.TryGetValue(nr, out var testprojekt))
+        {
+            return null;
+        }
+        var metod = traff.Groups[1].Value;
+        var ovning = Path.GetDirectoryName(Path.GetDirectoryName(testprojekt))!;
+        var monster = new Regex($@"public\s+static\s+[^(=]*\b{Regex.Escape(metod)}\s*\(");
+        foreach (var fil in Directory.EnumerateFiles(ovning, "*.cs", SearchOption.AllDirectories).Order())
+        {
+            var relativ = Path.GetRelativePath(rot, fil).Replace('\\', '/');
+            if (relativ.Split('/').Any(d => Ignorera.Contains(d) || d.EndsWith(".Tests") || d.EndsWith(".Provkor")))
+            {
+                continue;
+            }
+            var rader = File.ReadAllLines(fil);
+            for (var i = 0; i < rader.Length; i++)
+            {
+                if (monster.IsMatch(rader[i]))
+                {
+                    return new { fil = relativ, filnamn = Path.GetFileName(fil), metod, rad = i + 1 };
+                }
+            }
+        }
+        return null;
     }
 
     /// <summary>Provkör-projektet i samma övning som testprojektet, eller null.</summary>
